@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PenguBot — 企業級 Discord AI 資安防護與互動管理平台</title>
+  <meta name="description" content="PenguBot 是結合多模態 AI、企業級資安防護、免費互動工作室（投票/抽獎/工單）與現代化 Web 控制台的全方位 Discord 機器人。" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-glow: rgba(20, 184, 166, 0.25);
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at 20% 0%, rgba(20, 184, 166, 0.12), transparent 45%),
+                  radial-gradient(circle at 80% 10%, rgba(56, 189, 248, 0.10), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Nav */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 17, 32, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1120px; margin: 0 auto; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.3px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #0d9488, #14b8a6);
+      display: grid; place-items: center; box-shadow: 0 4px 14px var(--accent-glow);
+    }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 14px; color: var(--muted); font-weight: 600; }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 14px;
+      transition: all 0.2s ease; cursor: pointer; border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0d9488, #14b8a6);
+      color: #042f2e; box-shadow: 0 6px 20px var(--accent-glow);
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn-outline {
+      background: rgba(30, 41, 59, 0.7); border-color: var(--border); color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Container */
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Hero */
+    .hero { padding: 84px 0 64px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(20, 184, 166, 0.12); border: 1px solid rgba(20, 184, 166, 0.35); color: #5eead4;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 52px); font-weight: 900; line-height: 1.18;
+      letter-spacing: -0.02em; margin-bottom: 18px;
+      background: linear-gradient(to right, #ffffff, #99f6e4, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      max-width: 680px; margin: 0 auto 32px; color: var(--muted); font-size: 17px;
+    }
+    .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+    /* Stats strip */
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+      margin: 24px 0 64px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; text-align: center;
+    }
+    .stat-val { font-size: 24px; font-weight: 800; color: #5eead4; font-family: ui-monospace, monospace; }
+    .stat-lbl { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    /* Sections */
+    .sec { padding: 48px 0; }
+    .sec-head { text-align: center; margin-bottom: 36px; }
+    .sec-head h2 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+    .sec-head p { color: var(--muted); font-size: 15px; }
+
+    /* Features Grid */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover { border-color: rgba(20, 184, 166, 0.45); transform: translateY(-2px); }
+    .card-ico {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: rgba(20, 184, 166, 0.12); border: 1px solid rgba(20, 184, 166, 0.25);
+      display: grid; place-items: center; font-size: 20px; margin-bottom: 14px;
+    }
+    .card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); }
+
+    /* Commands */
+    .cmd-tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .cmd-tab {
+      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .cmd-tab.active, .cmd-tab:hover { background: rgba(20, 184, 166, 0.15); border-color: var(--accent); color: #5eead4; }
+    .cmd-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .cmd-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    }
+    .cmd-name { font-family: ui-monospace, monospace; font-size: 14px; font-weight: 700; color: #38bdf8; }
+    .cmd-desc { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .cmd-tag {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+      background: rgba(148, 163, 184, 0.12); color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 64px; padding: 32px 20px; border-top: 1px solid var(--border);
+      text-align: center; color: var(--muted); font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .cmd-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#042f2e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <span>PenguBot</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#features">核心功能</a>
+        <a href="#commands">指令總覽</a>
+        <a href="#architecture">高可用架構</a>
+      </nav>
+      <a class="btn btn-primary" href="http://129.203.158.192:8080/dashboard" target="_blank" rel="noopener">進入控制台 ↗</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="pill">🛡️ Enterprise Console v2 • .NET 9.0 ARM64</div>
+      <h1>全方位 Discord AI 資安防護<br />與互動管理平台</h1>
+      <p>
+        結合跨平台多模態 AI 大腦、即時資安威脅攔截、無付費牆互動工作室（投票 / 抽獎 / 客服工單），
+        以及為伺服器管理員打造的現代化 Web 控制台。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="http://129.203.158.192:8080/dashboard" target="_blank" rel="noopener">🚀 開啟管理控制台 (v2)</a>
+        <a class="btn btn-outline" href="#commands">📖 查看斜線指令</a>
+        <a class="btn btn-outline" href="https://github.com/Pengu1nbest/PenguBot" target="_blank" rel="noopener">GitHub 專案</a>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-val">5+ AI</div>
+        <div class="stat-lbl">Gemini / OpenAI / Claude / DeepSeek / Grok</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">100% Free</div>
+        <div class="stat-lbl">工單 / 投票 / 抽獎 / 身分組全免費</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">24/7 Ops</div>
+        <div class="stat-lbl">雙機看門狗自動急救 + 三地備份</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">ARM64</div>
+        <div class="stat-lbl">Oracle 東京節點原生高速運行</div>
+      </div>
+    </section>
+
+    <section id="features" class="sec">
+      <div class="sec-head">
+        <h2>核心功能模組</h2>
+        <p>每個伺服器皆可獨立開關模組與門檻，兼顧安全性與社群互動體驗</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-ico">🛡️</div>
+          <h3>AI 資安防護中心</h3>
+          <p>整合 VirusTotal、影像特徵碼比對、AI 惡意語意審查，以及跨頻道防洗版（Anti-Spam）與防突襲（Anti-Raid）自動防護。</p>
+        </div>
+        <div class="card">
+          <div class="card-ico">🧠</div>
+          <h3>多模態 AI 對話與繪圖</h3>
+          <p>支援文字、圖片解析與 AI 繪圖，支援每伺服器獨立人設（Persona）、全伺服器共用記憶與機器人互動開關。</p>
+        </div>
+        <div class="card">
+          <div class="card-ico">✨</div>
+          <h3>視覺化互動工作室</h3>
+          <p>直接透過網頁或斜線指令建立投票（Poll）、抽獎（Giveaway）、客服工單面板（Ticket）與按鈕領取身分組，完全免費無上限。</p>
+        </div>
+        <div class="card">
+          <div class="card-ico">📊</div>
+          <h3>Enterprise Console v2</h3>
+          <p>三級 RBAC 權限隔離、多伺服器切換、即時 CPU/RAM/Ping 監控、審計軌跡、問題回報系統與手機側邊抽屜欄完美適配。</p>
+        </div>
+        <div class="card">
+          <div class="card-ico">📅</div>
+          <h3>AI 日程提醒 & 語音駐守</h3>
+          <p>自動從對話偵測活動日期並建立多重提醒排程，並支援穩定的 Discord 原生語音頻道駐守掛機。</p>
+        </div>
+        <div class="card">
+          <div class="card-ico">☁️</div>
+          <h3>三地備份與手機管理 App</h3>
+          <p>SQLite 視覺化管理 + Rclone 雲端同步 + 每日內網異地冷備份，搭配專屬 Android OTA 管理 App 隨時掌控狀態。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="commands" class="sec">
+      <div class="sec-head">
+        <h2>常用斜線指令總覽</h2>
+        <p>所有核心功能皆支援 Discord 原生斜線指令（<code>/</code>）與即時權限驗證</p>
+      </div>
+      <div class="cmd-tabs">
+        <button class="cmd-tab active" onclick="filterCmd('all', this)">全部</button>
+        <button class="cmd-tab" onclick="filterCmd('ai', this)">🤖 AI 對話</button>
+        <button class="cmd-tab" onclick="filterCmd('interact', this)">✨ 互動工具</button>
+        <button class="cmd-tab" onclick="filterCmd('security', this)">🛡️ 資安防護</button>
+        <button class="cmd-tab" onclick="filterCmd('sys', this)">⚙️ 系統與語音</button>
+      </div>
+      <div class="cmd-grid" id="cmd-grid"></div>
+    </section>
+
+    <section id="architecture" class="sec">
+      <div class="sec-head">
+        <h2>高可用雲端架構</h2>
+        <p>為穩定性與資料安全設計的雙機協作部署</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-ico">⚡</div>
+          <h3>主節點（Oracle 東京 ARM64）</h3>
+          <p>運行 .NET 9.0 + Docker 原生 ARM64 容器，搭載 6 GB 實體記憶體與 1 Gbps 網路，透過 GitHub Actions 自動化部署。</p>
+        </div>
+        <div class="card">
+          <div class="card-ico">🚑</div>
+          <h3>輔助節點（24/7 看門狗）</h3>
+          <p>獨立主機每 2 分鐘健康檢查，異常時自動 SSH 急救重啟並即時私訊 Discord，同時每日凌晨執行內網冷備份。</p>
+        </div>
+        <div class="card">
+          <div class="card-ico">🔒</div>
+          <h3>隱私與權限隔離</h3>
+          <p>Discord OAuth2 登入驗證，嚴格區分開發者、伺服器管理員與一般成員檢視權限，絕不跨伺服器洩漏敏感資料。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>PenguBot Command Center • Built with .NET 9.0, Discord.Net, SQLite &amp; Docker ARM64</p>
+  </footer>
+
+  <script>
+    const COMMANDS = [
+      { cmd: '/ask', cat: 'ai', tag: 'AI 對話', desc: '與多模態 AI 對話（支援圖片分析、記憶切換與模型切換）' },
+      { cmd: '/imagine', cat: 'ai', tag: 'AI 繪圖', desc: '獨立 AI 生圖指令，避免日常聊天誤觸生圖' },
+      { cmd: '/persona', cat: 'ai', tag: 'AI 人設', desc: '設定或切換各伺服器專屬的 AI 角色人設（互不衝突）' },
+      { cmd: '/summary', cat: 'ai', tag: 'AI 摘要', desc: '一鍵總結頻道近期大量聊天紀錄重點' },
+      { cmd: '/poll', cat: 'interact', tag: '互動工具', desc: '建立互動投票（支援時限、多選與結果統計）' },
+      { cmd: '/giveaway', cat: 'interact', tag: '互動工具', desc: '建立限時抽獎活動（支援身分組資格過濾與自動開獎）' },
+      { cmd: '/ticketpanel', cat: 'interact', tag: '客服工單', desc: '發佈一鍵開啟專屬私人客服工單面板（支援自動存檔）' },
+      { cmd: '/reactionrole', cat: 'interact', tag: '身分組', desc: '建立按鈕式自助領取身分組面板（支援入群時間檢查）' },
+      { cmd: '/schedule', cat: 'sys', tag: '日程管理', desc: '建立與管理伺服器活動日程與多重時間點提醒' },
+      { cmd: '/join & /leave', cat: 'sys', tag: '語音駐守', desc: '讓機器人加入或離開指定語音頻道進行 24/7 穩定駐守' },
+      { cmd: '/status & /version', cat: 'sys', tag: '系統狀態', desc: '即時檢視機器人版本、延遲、記憶體、模組開關與雲端同步狀態' },
+      { cmd: '/help', cat: 'security', tag: '指令說明', desc: '動態顯示與當前版本 100% 同步的完整功能與指令清單' }
+    ];
+
+    function filterCmd(cat, btn) {
+      document.querySelectorAll('.cmd-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const list = cat === 'all' ? COMMANDS : COMMANDS.filter(x => x.cat === cat);
+      document.getElementById('cmd-grid').innerHTML = list.map(x => `
+        <div class="cmd-item">
+          <div>
+            <div class="cmd-name">${x.cmd}</div>
+            <div class="cmd-desc">${x.desc}</div>
+          </div>
+          <span class="cmd-tag">${x.tag}</span>
+        </div>
+      `).join('');
+    }
+    filterCmd('all');
+  </script>
+</body>
+</html>
